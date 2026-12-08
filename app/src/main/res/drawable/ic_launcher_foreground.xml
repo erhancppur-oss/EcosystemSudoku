@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <!-- parchment board -->
+    <path android:fillColor="#FFF3E6C4" android:pathData="M30,28h48a4,4 0 0 1 4,4v48a4,4 0 0 1 -4,4h-48a4,4 0 0 1 -4,-4v-48a4,4 0 0 1 4,-4z" />
+    <path android:strokeColor="#FF8A6A3A" android:strokeWidth="1.6" android:fillColor="#00000000"
+        android:pathData="M44.7,28v56M63.3,28v56M26,46.7h56M26,65.3h56" />
+    <!-- sun in the top-left biome -->
+    <path android:fillColor="#FFF2B33D" android:pathData="M35.3,37.3m-5.5,0a5.5,5.5 0 1,0 11,0a5.5,5.5 0 1,0 -11,0" />
+    <path android:strokeColor="#FFF2B33D" android:strokeWidth="1.4" android:strokeLineCap="round"
+        android:pathData="M35.3,29.6v-1.4M35.3,46.4v-1.4M27.6,37.3h-1.4M44.4,37.3h-1.4M29.8,31.8l-1,-1M41.8,43.8l-1,-1M29.8,42.8l-1,1M41.8,30.8l-1,1" />
+    <!-- clover in the center biome -->
+    <path android:fillColor="#FF3F9A45" android:pathData="M54,56c-2.5,-5 -9,-4 -7.5,0.5c-3.5,1.5 -1.5,7 3,5.5c-0.5,-1 2,-3 4.5,-6z" />
+    <path android:fillColor="#FF4CAF50" android:pathData="M54,56c2.5,-5 9,-4 7.5,0.5c3.5,1.5 1.5,7 -3,5.5c0.5,-1 -2,-3 -4.5,-6z" />
+    <path android:fillColor="#FF2E7D32" android:pathData="M54,56c-4,1 -6,6 -2,8.5c1,1.5 4,1.5 4,0c4,-2.5 2,-7.5 -2,-8.5z" />
+    <path android:strokeColor="#FF2E7D32" android:strokeWidth="1.4" android:strokeLineCap="round" android:fillColor="#00000000"
+        android:pathData="M54,62c0.5,2 2,3 3.5,3.5" />
+    <!-- fox face in the bottom-right biome -->
+    <path android:fillColor="#FFE07A2E" android:pathData="M66,68l3,4l5.6,0l3,-4l0.4,6.5c0,4 -3,7.5 -6.2,8.5c-3.2,-1 -6.2,-4.5 -6.2,-8.5z" />
+    <path android:fillColor="#FFFFF4E6" android:pathData="M68.3,76.5c1.5,0.5 2.5,1.5 3.5,2.5c1,-1 2,-2 3.5,-2.5c-0.5,3 -2,5 -3.5,5.5c-1.5,-0.5 -3,-2.5 -3.5,-5.5z" />
+    <path android:fillColor="#FF2B1A10" android:pathData="M71.8,80.2m-1,0a1,1 0 1,0 2,0a1,1 0 1,0 -2,0M69.2,74.5m-0.8,0a0.8,0.8 0 1,0 1.6,0a0.8,0.8 0 1,0 -1.6,0M74.4,74.5m-0.8,0a0.8,0.8 0 1,0 1.6,0a0.8,0.8 0 1,0 -1.6,0" />
+    <!-- leaf sprig across the top-right -->
+    <path android:fillColor="#FF66BB6A" android:pathData="M66,42c4,-9 12,-10 14,-10c0,3 -2,11 -11,13c-1.5,0.3 -2.5,-1.5 -3,-3z" />
+    <path android:strokeColor="#FF2E7D32" android:strokeWidth="1" android:strokeLineCap="round" android:fillColor="#00000000"
+        android:pathData="M64.5,46c4,-5 9,-9 14,-12" />
+</vector>
