@@ -107,7 +107,7 @@ fun EcoButton(
     modifier: Modifier = Modifier,
     sub: String? = null,
     color: Color = LocalEco.current.moss,
-    textColor: Color = Color.White,
+    textColor: Color = if (LocalEco.current.night) Color(0xFF0C1712) else Color.White,
     icon: ImageVector? = null,
     enabled: Boolean = true,
     onClick: () -> Unit,
