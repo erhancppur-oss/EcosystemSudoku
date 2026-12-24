@@ -129,7 +129,7 @@ fun GameScreen(vm: GameViewModel, onExit: () -> Unit, onSoundToggle: () -> Unit)
             when (e) {
                 is FxEvent.Placed -> {
                     fx.placed(e.cell, e.value)
-                    sound.play(Sfx.PLACE, rate = 0.9f + e.value * 0.03f)
+                    sound.placed(e.value)
                     if (settings.haptics) haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                 }
                 is FxEvent.PredatorAlert -> {
@@ -343,7 +343,7 @@ private fun ToolButton(
                 )
             }
         }
-        Text(label, style = MaterialTheme.typography.bodyMedium, color = pal.textSoft, modifier = Modifier.padding(top = 2.dp))
+        Text(label, style = MaterialTheme.typography.bodyMedium, color = pal.text, modifier = Modifier.padding(top = 2.dp))
     }
 }
 

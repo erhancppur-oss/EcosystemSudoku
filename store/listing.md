@@ -46,6 +46,8 @@ The same new puzzle for everyone each day. Build your streak on the calendar and
 
 Calm, clever and beautiful. Can you balance the ecosystem?
 
+⭐ Buy once and turn off all ads for good. No subscription.
+
 **Release notes 1.0.0:** First release – four difficulty tiers, Daily Biome Challenge, Biome Badges, Night Forest theme.
 
 ## Türkçe (tr-TR)
@@ -90,5 +92,7 @@ Her gün herkes için aynı yeni bulmaca. Takvimde serini büyüt ve 10 Biyom Ro
 Oyun İngilizcedir.
 
 Sakin, zekice ve güzel. Ekosistemi dengede tutabilir misin?
+
+⭐ 1 kez satın al, tüm reklamlar kalıcı olarak kapansın. Abonelik yok.
 
 **Sürüm notları 1.0.0:** İlk sürüm – dört zorluk seviyesi, Günlük Biyom Görevi, Biyom Rozetleri, Gece Ormanı teması.

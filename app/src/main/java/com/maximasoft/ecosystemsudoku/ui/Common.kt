@@ -47,7 +47,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.maximasoft.ecosystemsudoku.ui.art.Pics.cover
+import com.maximasoft.ecosystemsudoku.ui.art.Pics.pic
 import com.maximasoft.ecosystemsudoku.ui.theme.LocalEco
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.geometry.CornerRadius
 import kotlin.math.sin
 
 /** Running clock in seconds for idle animations. */
@@ -61,6 +67,8 @@ fun rememberClock(): androidx.compose.runtime.State<Float> {
     return t
 }
 
+private val LEAF_TINT = ColorFilter.tint(Color(0xFF7FC24A), BlendMode.Modulate)
+
 /** Gradient sky with slowly drifting leaves and (at night) fireflies. */
 @Composable
 fun EcoBackground(content: @Composable BoxScope.() -> Unit) {
@@ -69,19 +77,18 @@ fun EcoBackground(content: @Composable BoxScope.() -> Unit) {
     Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(pal.bgTop, pal.bgBottom)))) {
         Canvas(Modifier.fillMaxSize()) {
             val t = clock.value
+            cover(if (pal.night) "f_night" else "f_day")
+            // a light mist keeps the text readable
+            val v = pal.bgTop
+            drawRect(Brush.verticalGradient(0f to v.copy(alpha = 0.62f), 0.35f to v.copy(alpha = 0.45f), 0.7f to v.copy(alpha = if (pal.night) 0.25f else 0.52f), 1f to v.copy(alpha = if (pal.night) 0.1f else 0.42f)))
             if (pal.night) {
                 for (k in 0 until 18) {
                     val x = ((k * 97 % 100) / 100f + sin(t * 0.13f + k) * 0.05f) * size.width
                     val y = ((k * 53 % 100) / 100f + sin(t * 0.17f + k * 2) * 0.04f) * size.height
-                    val a = 0.25f + 0.25f * sin(t * 1.7f + k * 1.3f)
-                    drawCircle(Color(0xFFE6FF7A).copy(alpha = a * 0.35f), 14f, Offset(x, y))
-                    drawCircle(Color(0xFFF4FFC8).copy(alpha = a), 2.6f, Offset(x, y))
+                    val a = 0.45f + 0.4f * sin(t * 1.7f + k * 1.3f)
+                    val r = (10 + k % 4 * 3).dp.toPx()
+                    pic("p_glow", Offset(x - r, y - r), Size(r * 2, r * 2), a)
                 }
-            } else {
-                drawCircle(
-                    Brush.radialGradient(listOf(Color(0x66FFE38A), Color.Transparent), Offset(size.width * 0.85f, 0f), size.width * 0.7f),
-                    size.width * 0.7f, Offset(size.width * 0.85f, 0f),
-                )
             }
             for (k in 0 until 9) {
                 val period = 14f + k * 2.3f
@@ -89,10 +96,9 @@ fun EcoBackground(content: @Composable BoxScope.() -> Unit) {
                 val x = ((k * 37 % 100) / 100f) * size.width + sin(p * 9f + k) * 40f
                 val y = -30f + p * (size.height + 60f)
                 rotate(p * 540f + k * 40f, Offset(x, y)) {
-                    drawOval(
-                        (if (pal.night) Color(0xFF4F7A4A) else Color(0xFF7DB36A)).copy(alpha = 0.35f),
-                        Offset(x - 11f, y - 4.5f), Size(22f, 9f),
-                    )
+                    val w = (9 + k % 3 * 3).dp.toPx()
+                    val f = 0.3f + 0.7f * kotlin.math.abs(sin(p * 11f + k))
+                    pic("p_leaf", Offset(x - w, y - w * f), Size(w * 2, w * 2 * f), if (pal.night) 0.45f else 0.9f, LEAF_TINT)
                 }
             }
         }
@@ -121,8 +127,14 @@ fun EcoButton(
             .scale(s)
             .shadow(if (enabled) 6.dp else 0.dp, shape)
             .clip(shape)
-            .background(Brush.verticalGradient(listOf(color.lighten(0.12f), color)).let { it }, shape)
-            .border(1.dp, Color.White.copy(alpha = 0.18f), shape)
+            .background(Brush.verticalGradient(0f to color.lighten(0.34f), 0.1f to color.lighten(0.16f), 0.55f to color, 1f to color.darken(0.22f)), shape)
+            .drawWithContent {
+                // glossy top, shaded lower lip
+                drawRoundRect(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.30f), Color.White.copy(alpha = 0.03f)), endY = size.height * 0.48f), Offset(4.dp.toPx(), 2.dp.toPx()), Size(size.width - 8.dp.toPx(), size.height * 0.46f), CornerRadius(15.dp.toPx()))
+                drawRect(Color.Black.copy(alpha = 0.16f), Offset(0f, size.height - 4.dp.toPx()), Size(size.width, 4.dp.toPx()))
+                drawContent()
+            }
+            .border(1.dp, Color.White.copy(alpha = 0.28f), shape)
             .clickable(src, null, enabled = enabled, onClick = onClick)
             .padding(horizontal = 18.dp, vertical = 12.dp),
         contentAlignment = Alignment.Center,
@@ -139,6 +151,8 @@ fun EcoButton(
         }
     }
 }
+
+fun Color.darken(f: Float) = Color(red * (1 - f), green * (1 - f), blue * (1 - f), alpha)
 
 fun Color.lighten(f: Float) = Color(red + (1 - red) * f, green + (1 - green) * f, blue + (1 - blue) * f, alpha)
 

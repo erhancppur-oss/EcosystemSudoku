@@ -26,6 +26,7 @@ import com.google.android.ump.ConsentInformation
 import com.google.android.ump.ConsentRequestParameters
 import com.google.android.ump.UserMessagingPlatform
 import com.maximasoft.ecosystemsudoku.BuildConfig
+import com.maximasoft.ecosystemsudoku.kit.RemoveAds
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -40,9 +41,16 @@ import java.util.concurrent.atomic.AtomicBoolean
  * - an adaptive banner under the menu and under the board (never over the grid);
  * - interstitials only at a natural break (after a solved puzzle, when the player moves on),
  *   at most once every 3 minutes and never in the first 2 minutes of a session;
- * - rewarded ads are always the player's choice (extra Nature's Whisper hints).
+ * - rewarded ads are always the player's choice (extra Nature's Whisper hints);
+ * - the one-time purchase switches every ad off and hands out the rewards directly.
  */
 class AdsManager(private val context: Context, private val scope: CoroutineScope) {
+    init {
+        RemoveAds.addListener { owned ->
+            if (owned) { interstitial = null; rewarded = null; _rewardedReady.value = false; _canRequest.value = false } else afterConsent()
+        }
+    }
+
     private val consent: ConsentInformation = UserMessagingPlatform.getConsentInformation(context)
     private val initialized = AtomicBoolean(false)
     private val _canRequest = MutableStateFlow(false)
@@ -73,7 +81,7 @@ class AdsManager(private val context: Context, private val scope: CoroutineScope
     }
 
     private fun afterConsent() {
-        if (!consent.canRequestAds()) return
+        if (RemoveAds.owned() || !consent.canRequestAds()) return
         _canRequest.value = true
         if (!initialized.getAndSet(true)) {
             scope.launch(Dispatchers.IO) {
@@ -84,7 +92,7 @@ class AdsManager(private val context: Context, private val scope: CoroutineScope
     }
 
     private fun loadInterstitial() {
-        if (!_canRequest.value || interstitial != null) return
+        if (RemoveAds.owned() || !_canRequest.value || interstitial != null) return
         InterstitialAd.load(context, BuildConfig.AD_INTERSTITIAL, AdRequest.Builder().build(), object : InterstitialAdLoadCallback() {
             override fun onAdLoaded(ad: InterstitialAd) { interstitial = ad }
             override fun onAdFailedToLoad(error: LoadAdError) { interstitial = null }
@@ -92,7 +100,7 @@ class AdsManager(private val context: Context, private val scope: CoroutineScope
     }
 
     private fun loadRewarded() {
-        if (!_canRequest.value || rewarded != null) return
+        if (RemoveAds.owned() || !_canRequest.value || rewarded != null) return
         RewardedAd.load(context, BuildConfig.AD_REWARDED, AdRequest.Builder().build(), object : RewardedAdLoadCallback() {
             override fun onAdLoaded(ad: RewardedAd) { rewarded = ad; _rewardedReady.value = true }
             override fun onAdFailedToLoad(error: LoadAdError) { rewarded = null; _rewardedReady.value = false }
@@ -116,6 +124,7 @@ class AdsManager(private val context: Context, private val scope: CoroutineScope
 
     /** Player-initiated rewarded ad. [onReward] runs only if the reward was earned. */
     fun showRewarded(activity: Activity, onReward: () -> Unit, onUnavailable: () -> Unit) {
+        if (RemoveAds.owned()) { onReward(); return }
         val ad = rewarded
         if (ad == null) { onUnavailable(); loadRewarded(); return }
         var earned = false

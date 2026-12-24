@@ -50,7 +50,10 @@ class MainActivity : ComponentActivity() {
         app.ads.gatherConsent(this)
         setContent {
             val settings by vm.settings.collectAsState()
-            LaunchedEffect(settings.sound) { app.sound.enabled = settings.sound }
+            LaunchedEffect(settings.sound, settings.music) {
+                app.sound.enabled = settings.sound
+                app.music.enabled = settings.music
+            }
             val systemDark = isSystemInDarkTheme()
             val night = when (settings.theme) {
                 ThemeMode.SYSTEM -> systemDark
@@ -67,6 +70,10 @@ class MainActivity : ComponentActivity() {
             EcoTheme(settings.theme) { AppRoot(app, vm, settings) }
         }
     }
+
+    override fun onResume() { super.onResume(); (application as EcoApp).music.visible = true }
+
+    override fun onPause() { super.onPause(); (application as EcoApp).music.visible = false }
 }
 
 @Composable

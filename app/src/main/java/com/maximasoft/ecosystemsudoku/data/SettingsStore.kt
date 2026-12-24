@@ -16,6 +16,7 @@ enum class ThemeMode(val label: String) { SYSTEM("Follow system"), DAY("Sunlit M
 
 data class Settings(
     val sound: Boolean = true,
+    val music: Boolean = true,
     val haptics: Boolean = true,
     val theme: ThemeMode = ThemeMode.SYSTEM,
     val tutorialDone: Boolean = false,
@@ -28,6 +29,7 @@ data class Settings(
 class SettingsStore(private val context: Context) {
     private object K {
         val SOUND = booleanPreferencesKey("sound")
+        val MUSIC = booleanPreferencesKey("music")
         val HAPTICS = booleanPreferencesKey("haptics")
         val THEME = intPreferencesKey("theme")
         val TUTORIAL = booleanPreferencesKey("tutorial_done")
@@ -41,7 +43,8 @@ class SettingsStore(private val context: Context) {
     val settings: Flow<Settings> = context.dataStore.data.map { p ->
         Settings(
             sound = p[K.SOUND] ?: true,
-            haptics = p[K.HAPTICS] ?: true,
+            music = p[K.MUSIC] ?: true,
+                haptics = p[K.HAPTICS] ?: true,
             theme = ThemeMode.entries.getOrElse(p[K.THEME] ?: 0) { ThemeMode.SYSTEM },
             tutorialDone = p[K.TUTORIAL] ?: false,
             autoRemoveNotes = p[K.AUTO_NOTES] ?: true,
@@ -59,6 +62,7 @@ class SettingsStore(private val context: Context) {
         context.dataStore.edit { p ->
             val cur = Settings(
                 sound = p[K.SOUND] ?: true,
+                music = p[K.MUSIC] ?: true,
                 haptics = p[K.HAPTICS] ?: true,
                 theme = ThemeMode.entries.getOrElse(p[K.THEME] ?: 0) { ThemeMode.SYSTEM },
                 tutorialDone = p[K.TUTORIAL] ?: false,
@@ -68,6 +72,7 @@ class SettingsStore(private val context: Context) {
             )
             val n = f(cur)
             p[K.SOUND] = n.sound
+            p[K.MUSIC] = n.music
             p[K.HAPTICS] = n.haptics
             p[K.THEME] = n.theme.ordinal
             p[K.TUTORIAL] = n.tutorialDone

@@ -20,6 +20,8 @@ class Particle(
         const val POLLEN = 1
         const val PETAL = 2
         const val SPARK = 3
+        const val PUFF = 4
+        const val RING = 5
     }
 }
 
@@ -115,6 +117,11 @@ class FxEngine {
                 0.13f + rnd.nextFloat() * 0.1f, rnd.nextFloat() * 6f, (rnd.nextFloat() - 0.5f) * 10f,
                 Particle.LEAF, if (it % 4 == 0) tint else greens[it % greens.size],
             )
+        }
+        particles += Particle(cx, cy, 0f, 0f, 0.45f, 0.45f, 1.0f, 0f, 0f, Particle.RING, Color.White)
+        repeat(5) {
+            val a = rnd.nextFloat() * 2f * PI.toFloat()
+            particles += Particle(cx, cy + 0.3f, cos(a) * 1.3f, sin(a) * 0.5f, 0.5f, 0.5f, 0.34f, 0f, 0f, Particle.PUFF, Color.White)
         }
         repeat(12) {
             val a = rnd.nextFloat() * 2f * PI.toFloat()

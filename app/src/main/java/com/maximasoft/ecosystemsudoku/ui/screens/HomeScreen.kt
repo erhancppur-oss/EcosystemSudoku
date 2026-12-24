@@ -53,6 +53,8 @@ import com.maximasoft.ecosystemsudoku.game.Species
 import com.maximasoft.ecosystemsudoku.ui.EcoBackground
 import com.maximasoft.ecosystemsudoku.ui.EcoButton
 import com.maximasoft.ecosystemsudoku.ui.FoodChainSheet
+import com.maximasoft.ecosystemsudoku.ui.RemoveAdsButton
+import com.maximasoft.ecosystemsudoku.ui.art.Pics.pic
 import com.maximasoft.ecosystemsudoku.ui.art.SpeciesArt
 import com.maximasoft.ecosystemsudoku.ui.rememberClock
 import com.maximasoft.ecosystemsudoku.ui.theme.LocalEco
@@ -100,6 +102,7 @@ fun HomeScreen(
                     sub = if (streak > 0) "Streak: $streak day${if (streak == 1) "" else "s"} · keep it alive" else "A new seeded puzzle every day",
                     icon = Icons.Rounded.CalendarMonth, color = pal.gold, textColor = androidx.compose.ui.graphics.Color(0xFF2A1C00), onClick = onDaily,
                 )
+                RemoveAdsButton(w.padding(top = 12.dp), hideWhenOwned = true)
                 Spacer(Modifier.height(18.dp))
                 Row(w, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     SmallTile("Food Chain", Icons.Rounded.Hub, Modifier.weight(1f)) { chain = true }
@@ -167,22 +170,13 @@ private fun SmallTile(label: String, icon: androidx.compose.ui.graphics.vector.I
 private fun Logo() {
     val pal = LocalEco.current
     val clock = rememberClock()
-    Box(Modifier.size(200.dp), contentAlignment = Alignment.Center) {
+    Box(Modifier.size(216.dp), contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
             val t = clock.value
             val c = center
             val board = size.minDimension * 0.36f
-            drawRoundRect(pal.frame, Offset(c.x - board / 2 - 6f, c.y - board / 2 - 6f), androidx.compose.ui.geometry.Size(board + 12f, board + 12f), androidx.compose.ui.geometry.CornerRadius(18f))
             val cell = board / 3f
-            for (k in 0 until 9) {
-                val x = c.x - board / 2 + (k % 3) * cell
-                val y = c.y - board / 2 + (k / 3) * cell
-                drawRect(if ((k % 2) == 0) pal.tileA else pal.tileB, Offset(x, y), androidx.compose.ui.geometry.Size(cell, cell))
-            }
-            for (k in 1..2) {
-                drawLine(pal.lineThick, Offset(c.x - board / 2 + k * cell, c.y - board / 2), Offset(c.x - board / 2 + k * cell, c.y + board / 2), 2.5f)
-                drawLine(pal.lineThick, Offset(c.x - board / 2, c.y - board / 2 + k * cell), Offset(c.x + board / 2, c.y - board / 2 + k * cell), 2.5f)
-            }
+            pic("b_logo", Offset(c.x - board * 0.58f, c.y - board * 0.58f), androidx.compose.ui.geometry.Size(board * 1.16f, board * 1.16f))
             with(SpeciesArt) {
                 drawSpecies(Species.CLOVER, Offset(c.x, c.y), cell * 0.9f, t)
                 val r = size.minDimension * 0.4f
@@ -190,7 +184,7 @@ private fun Logo() {
                     val s = listOf(Species.SUN, Species.BERRY, Species.CATERPILLAR, Species.RABBIT, Species.FROG, Species.SNAKE, Species.FOX, Species.EAGLE)[i]
                     val a = t * 0.25f + i * 2 * PI.toFloat() / 8
                     val p = Offset(c.x + cos(a) * r, c.y + sin(a) * r * 0.92f)
-                    drawSpecies(s, p, size.minDimension * 0.17f, t, 1f, i)
+                    drawSpecies(s, p, size.minDimension * 0.21f, t, 1f, i)
                 }
             }
         }

@@ -32,6 +32,7 @@ import com.maximasoft.ecosystemsudoku.data.ThemeMode
 import com.maximasoft.ecosystemsudoku.ui.EcoBackground
 import com.maximasoft.ecosystemsudoku.ui.EcoButton
 import com.maximasoft.ecosystemsudoku.ui.EcoCard
+import com.maximasoft.ecosystemsudoku.ui.RemoveAdsButton
 import com.maximasoft.ecosystemsudoku.ui.ScreenHeader
 import com.maximasoft.ecosystemsudoku.ui.theme.LocalEco
 
@@ -72,13 +73,16 @@ fun SettingsScreen(
                 }
                 Spacer(Modifier.height(12.dp))
                 EcoCard(w) {
-                    Toggle("Sound effects", "Wooden clicks, rustling leaves, harp chords", s.sound) { v -> onChange { it.copy(sound = v) } }
+                    Toggle("Sound effects", "Wooden clicks, rustling leaves, animal calls", s.sound) { v -> onChange { it.copy(sound = v) } }
+                    Toggle("Music", "A quiet kalimba tune with birdsong", s.music) { v -> onChange { it.copy(music = v) } }
                     Toggle("Vibration", "Haptic feedback on placements and Predator Alerts", s.haptics) { v -> onChange { it.copy(haptics = v) } }
                     Toggle("Auto-clear notes", "Placing a species removes it from notes in its row, column, biome and from clashing neighbors", s.autoRemoveNotes) { v -> onChange { it.copy(autoRemoveNotes = v) } }
                     Toggle("Highlight same species", "Show every tile with the selected species", s.highlightSame) { v -> onChange { it.copy(highlightSame = v) } }
                     Toggle("Show timer", "The clock keeps running in the background for scores", s.showTimer) { v -> onChange { it.copy(showTimer = v) } }
                 }
                 Spacer(Modifier.height(12.dp))
+                RemoveAdsButton(w)
+                Spacer(Modifier.height(10.dp))
                 EcoButton("Replay the tutorial", w, onClick = onTutorial)
                 if (privacyRequired) {
                     Spacer(Modifier.height(10.dp))

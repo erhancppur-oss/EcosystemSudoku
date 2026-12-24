@@ -27,7 +27,10 @@ import androidx.compose.ui.unit.sp
 import com.maximasoft.ecosystemsudoku.data.Settings
 import com.maximasoft.ecosystemsudoku.game.Grid
 import com.maximasoft.ecosystemsudoku.game.Species
+import com.maximasoft.ecosystemsudoku.ui.art.Pics.pic
 import com.maximasoft.ecosystemsudoku.ui.art.SpeciesArt
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.ColorFilter
 import com.maximasoft.ecosystemsudoku.ui.theme.EcoPalette
 import kotlin.math.PI
 import kotlin.math.abs
@@ -73,7 +76,6 @@ fun EcoBoard(
             if (st != null) {
                 translate(m, m) {
                     drawTiles(ui, fx, pal, settings, cs, t)
-                    drawLines(pal, cs)
                     drawSpeciesLayer(ui, fx, cs, t)
                     drawBlooms(fx, pal, cs, t)
                     drawAlerts(fx, pal, cs, t, tm)
@@ -88,10 +90,8 @@ fun EcoBoard(
 private const val MARGIN = 0.028f
 
 private fun DrawScope.drawFrame(pal: EcoPalette, m: Float) {
-    val r = CornerRadius(m * 1.6f)
-    drawRoundRect(Color(0x40000000), Offset(0f, m * 0.35f), size, r)
-    drawRoundRect(Brush.verticalGradient(listOf(pal.frame, pal.frameDark)), Offset.Zero, Size(size.width, size.height - m * 0.2f), r)
-    drawRoundRect(Color.White.copy(alpha = if (pal.night) 0.06f else 0.18f), Offset(m * 0.3f, m * 0.3f), Size(size.width - m * 0.6f, size.height - m * 0.8f), r, style = Stroke(m * 0.25f))
+    drawRoundRect(Color(0x50000000), Offset(0f, m * 0.4f), size, CornerRadius(m * 0.6f))
+    pic(if (pal.night) "b_night" else "b_day", Offset.Zero, size)
 }
 
 private fun DrawScope.drawTiles(ui: GameUi, fx: FxEngine, pal: EcoPalette, settings: Settings, cs: Float, t: Float) {
@@ -104,10 +104,8 @@ private fun DrawScope.drawTiles(ui: GameUi, fx: FxEngine, pal: EcoPalette, setti
     for (i in 0 until Grid.CELLS) {
         val r = Grid.row(i); val c = Grid.col(i)
         val x = c * cs; val y = r * cs
-        val boxParity = (Grid.box(i) % 2 == 0)
-        var base = if (st.givens[i] != 0) pal.tileGiven else if (boxParity) pal.tileA else pal.tileB
-        if (!boxParity && st.givens[i] != 0) base = lerp(pal.tileGiven, pal.tileB, 0.4f)
-        drawRect(base, Offset(x, y), Size(cs, cs))
+        // the clues sit on slightly darker tiles
+        if (st.givens[i] != 0) drawRoundRect(if (pal.night) Color(0x1FFFFFFF) else Color(0x24604010), Offset(x + cs * 0.05f, y + cs * 0.05f), Size(cs * 0.9f, cs * 0.9f), CornerRadius(cs * 0.08f))
         if (sel >= 0 && i != sel && !st.won) {
             if (Grid.row(sel) == r || Grid.col(sel) == c || Grid.box(sel) == Grid.box(i)) drawRect(pal.peerHighlight, Offset(x, y), Size(cs, cs))
             if (settings.highlightSame && selVal != 0 && st.values[i] == selVal) drawRect(pal.sameSpecies, Offset(x, y), Size(cs, cs))
@@ -144,23 +142,6 @@ private fun DrawScope.drawTiles(ui: GameUi, fx: FxEngine, pal: EcoPalette, setti
     }
 }
 
-private fun lerp(a: Color, b: Color, f: Float) = Color(
-    a.red + (b.red - a.red) * f, a.green + (b.green - a.green) * f, a.blue + (b.blue - a.blue) * f, a.alpha + (b.alpha - a.alpha) * f,
-)
-
-private fun DrawScope.drawLines(pal: EcoPalette, cs: Float) {
-    val w = cs * 9
-    for (k in 1 until 9) {
-        if (k % 3 == 0) continue
-        drawLine(pal.lineThin, Offset(k * cs, 0f), Offset(k * cs, w), cs * 0.025f)
-        drawLine(pal.lineThin, Offset(0f, k * cs), Offset(w, k * cs), cs * 0.025f)
-    }
-    for (k in 0..9 step 3) {
-        drawLine(pal.lineThick, Offset(k * cs, 0f), Offset(k * cs, w), cs * 0.075f, StrokeCap.Round)
-        drawLine(pal.lineThick, Offset(0f, k * cs), Offset(w, k * cs), cs * 0.075f, StrokeCap.Round)
-    }
-}
-
 /** Damped spring from 0.35 to 1 with overshoot. */
 private fun spring(age: Float): Float {
     if (age < 0f) return 1f
@@ -177,7 +158,7 @@ private fun DrawScope.drawSpeciesLayer(ui: GameUi, fx: FxEngine, cs: Float, t: F
             val sp = Species.ofValue(v)!!
             val s = spring(t - fx.placedAt[i])
             val given = st.givens[i] != 0
-            val size = cs * 0.8f * s
+            val size = cs * 0.86f * s
             with(SpeciesArt) { drawSpecies(sp, Offset(x + cs / 2, y + cs / 2), size, t, 1f, i) }
             if (!given && !st.won) {
                 // a small seedling mark tells planted tiles from the original clues
@@ -259,7 +240,7 @@ private fun DrawScope.drawBlooms(fx: FxEngine, pal: EcoPalette, cs: Float, t: Fl
             val (p, n) = perimeter(rect, s)
             if (k % 2 == 0) {
                 rotate(s * 720f, p) {
-                    drawOval(pal.vine.copy(alpha = fade), Offset(p.x - cs * 0.12f * pop, p.y - cs * 0.05f * pop), Size(cs * 0.24f * pop, cs * 0.1f * pop))
+                    pic("p_leaf", Offset(p.x - cs * 0.17f * pop, p.y - cs * 0.17f * pop), Size(cs * 0.34f * pop, cs * 0.34f * pop), fade, ColorFilter.tint(pal.vine, BlendMode.Modulate))
                 }
             } else {
                 drawFlower(Offset(p.x + n.x * cs * 0.05f, p.y + n.y * cs * 0.05f), cs * 0.13f * pop, if (k % 3 == 0) Color(0xFFFFF59D) else pal.bloom, fade, t)
@@ -270,13 +251,10 @@ private fun DrawScope.drawBlooms(fx: FxEngine, pal: EcoPalette, cs: Float, t: Fl
 
 private fun DrawScope.drawFlower(c: Offset, r: Float, petal: Color, alpha: Float, t: Float) {
     if (r <= 0.5f) return
-    rotate(t * 30f, c) {
-        for (k in 0 until 5) {
-            val a = k * 2f * PI.toFloat() / 5f
-            drawCircle(petal.copy(alpha = alpha), r * 0.55f, Offset(c.x + cos(a) * r * 0.6f, c.y + sin(a) * r * 0.6f))
-        }
+    val w = r * 3.1f
+    rotate(sin(t * 1.3f + c.x) * 9f, c) {
+        pic(if (petal.green > 0.9f) "o_daisy" else if (petal.blue > 0.95f) "o_bell" else "o_rose", Offset(c.x - w / 2, c.y - w / 2), Size(w, w), alpha)
     }
-    drawCircle(Color(0xFFFFB300).copy(alpha = alpha), r * 0.38f, c)
 }
 
 private fun DrawScope.drawAlerts(fx: FxEngine, pal: EcoPalette, cs: Float, t: Float, tm: TextMeasurer) {
@@ -349,20 +327,31 @@ private fun DrawScope.drawParticles(fx: FxEngine, cs: Float) {
         val a = (p.life / p.maxLife).coerceIn(0f, 1f)
         val c = Offset(p.x * cs, p.y * cs)
         when (p.kind) {
-            Particle.LEAF -> rotate(p.rot * 57.3f, c) {
-                val w = p.size * cs
-                drawOval(p.color.copy(alpha = a), Offset(c.x - w, c.y - w * 0.42f), Size(w * 2, w * 0.84f))
-                drawLine(Color(0x55000000).copy(alpha = 0.3f * a), Offset(c.x - w, c.y), Offset(c.x + w, c.y), w * 0.12f)
-            }
-            Particle.PETAL -> rotate(p.rot * 57.3f, c) {
-                val w = p.size * cs
-                drawOval(p.color.copy(alpha = a), Offset(c.x - w * 0.6f, c.y - w * 0.4f), Size(w * 1.2f, w * 0.8f))
+            // the third axis: a leaf turning over looks narrow for a moment
+            Particle.LEAF, Particle.PETAL -> rotate(p.rot * 57.3f, c) {
+                val w = p.size * cs * 1.5f
+                val f = 0.35f + 0.65f * abs(cos(p.rot * 2.3f + p.life * 5f))
+                pic(
+                    if (p.kind == Particle.LEAF) "p_leaf" else "p_petal", Offset(c.x - w, c.y - w * f), Size(w * 2, w * 2 * f), a,
+                    ColorFilter.tint(p.color, BlendMode.Modulate),
+                )
             }
             Particle.POLLEN -> {
-                drawCircle(p.color.copy(alpha = 0.35f * a), p.size * cs * 2.4f, c)
-                drawCircle(p.color.copy(alpha = a), p.size * cs, c)
+                val w = p.size * cs * 4f
+                pic("p_glow", Offset(c.x - w, c.y - w), Size(w * 2, w * 2), a)
             }
-            else -> drawCircle(p.color.copy(alpha = a), p.size * cs, c)
+            Particle.PUFF -> {
+                val w = p.size * cs * (1.6f - a * 0.8f)
+                pic("p_puff", Offset(c.x - w, c.y - w), Size(w * 2, w * 2), a * 0.55f)
+            }
+            Particle.RING -> {
+                val w = cs * (0.5f + (1f - a) * p.size)
+                pic("p_ring", Offset(c.x - w, c.y - w), Size(w * 2, w * 2), a)
+            }
+            else -> {
+                val w = p.size * cs * 3.2f
+                pic("p_glow", Offset(c.x - w, c.y - w), Size(w * 2, w * 2), a, ColorFilter.tint(p.color, BlendMode.Modulate))
+            }
         }
     }
 }
@@ -395,7 +384,7 @@ private fun DrawScope.drawVictory(fx: FxEngine, cs: Float, t: Float) {
         val glow = 0.5f + 0.5f * sin(t * 3f + f.phase * 2f)
         val c = Offset(f.x * cs, f.y * cs)
         val a = min(1f, age) * glow
-        drawCircle(Brush.radialGradient(listOf(Color(0xFFE6FF7A).copy(alpha = 0.7f * a), Color.Transparent), c, cs * 0.35f), cs * 0.35f, c)
+        pic("p_glow", Offset(c.x - cs * 0.42f, c.y - cs * 0.42f), Size(cs * 0.84f, cs * 0.84f), 0.8f * a)
         drawCircle(Color(0xFFF9FFD0).copy(alpha = a), cs * 0.05f, c)
     }
 }
