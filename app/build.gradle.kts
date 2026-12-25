@@ -33,8 +33,8 @@ android {
         applicationId = "com.maximasoft.ecosystemsudoku"
         minSdk = 24
         targetSdk = 36
-        versionCode = 2
-        versionName = "1.1.0"
+        versionCode = 3
+        versionName = "1.1.1"
     }
 
     signingConfigs {
@@ -111,6 +111,8 @@ dependencies {
 
     implementation("com.google.android.gms:play-services-ads:24.7.0")
     implementation("com.google.android.ump:user-messaging-platform:3.2.0")
+    // Play flags the old androidx.fragment 1.1.0 that play-services-ads pulls in
+    implementation("androidx.fragment:fragment:1.8.9")
     implementation("com.android.billingclient:billing:8.0.0")
     // Newer WorkManager than the one Google Mobile Ads pulls in (avoids the R8 release crash seen in Bubblant)
     implementation("androidx.work:work-runtime-ktx:2.10.5")
